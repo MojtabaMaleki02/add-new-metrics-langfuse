@@ -5,7 +5,10 @@
 # External connections from other machines will not be able to reach these services directly.
 services:
   langfuse-worker:
-    image: docker.io/langfuse/langfuse-worker:3
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+    image: langfuse-worker:local
     restart: always
     depends_on: &langfuse-depends-on
       postgres:
@@ -67,7 +70,10 @@ services:
       SMTP_CONNECTION_URL: ${SMTP_CONNECTION_URL:-}
 
   langfuse-web:
-    image: docker.io/langfuse/langfuse:3
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    image: langfuse-web:local
     restart: always
     depends_on: *langfuse-depends-on
     ports:
@@ -135,7 +141,7 @@ services:
       --requirepass ${REDIS_AUTH:-myredissecret}
       --maxmemory-policy noeviction
     ports:
-      - 127.0.0.1:6379:6379
+      - 127.0.0.1:6380:6379
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 3s

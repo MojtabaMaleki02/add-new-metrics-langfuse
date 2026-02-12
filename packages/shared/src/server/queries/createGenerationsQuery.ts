@@ -19,6 +19,8 @@ type AdditionalObservationFields = {
   // (actual data fields: toolDefinitions, toolCalls, toolCallNames come from Observation domain type)
   toolDefinitionsCount: number | null;
   toolCallsCount: number | null;
+  // Zero-Result Rate: 0/1 for Qdrant generations, null for others (optional; not set by events table)
+  zeroResultRate?: number | null;
 } & ObservationPriceFields;
 
 export type FullObservation = AdditionalObservationFields & Observation;

@@ -121,6 +121,7 @@ export type ObservationsTableRow = {
   };
   toolDefinitions?: number;
   toolCalls?: number;
+  zeroResultRate?: number | null;
 };
 
 export type ObservationsTableProps = {
@@ -773,6 +774,20 @@ export default function ObservationsTable({
       },
     },
     {
+      accessorKey: "zeroResultRate",
+      id: "zeroResultRate",
+      header: "Zero-Result Rate",
+      size: 120,
+      enableHiding: true,
+      enableSorting,
+      defaultHidden: true,
+      cell: ({ row }) => {
+        const value: number | null | undefined = row.getValue("zeroResultRate");
+        if (value === undefined || value === null) return <span>-</span>;
+        return <span>{value === 0 ? "0 (no results)" : "1 (has results)"}</span>;
+      },
+    },
+    {
       accessorKey: "timeToFirstToken",
       id: "timeToFirstToken",
       header: "Time to First Token",
@@ -1269,6 +1284,7 @@ export default function ObservationsTable({
             environment: generation.environment ?? undefined,
             toolDefinitions: generation.toolDefinitionsCount ?? undefined,
             toolCalls: generation.toolCallsCount ?? undefined,
+            zeroResultRate: generation.zeroResultRate ?? undefined,
           };
         })
       : [];

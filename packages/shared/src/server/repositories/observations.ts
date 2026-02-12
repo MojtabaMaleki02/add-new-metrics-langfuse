@@ -542,6 +542,8 @@ export type ObservationsTableQueryResult = ObservationRecordReadType & {
   // Tool counts for list view performance (ClickHouse numbers as strings)
   tool_definitions_count?: string;
   tool_calls_count?: string;
+  // Zero-Result Rate: 0/1 for Qdrant generations, undefined for others
+  zero_result_rate?: string | null;
 };
 
 export const getObservationsTableCount = async (
@@ -620,6 +622,7 @@ export const getObservationsTableWithModelData = async (
         ? Number(o.tool_definitions_count)
         : null,
       toolCallsCount: o.tool_calls_count ? Number(o.tool_calls_count) : null,
+      zeroResultRate: o.zero_result_rate != null ? Number(o.zero_result_rate) : null,
       ...enrichObservationWithModelData(model),
     };
   });
@@ -666,7 +669,8 @@ const getObservationsTableInternal = async <T>(
         if(isNull(end_time), NULL, date_diff('millisecond', start_time, end_time)) as latency,
         if(isNull(completion_start_time), NULL,  date_diff('millisecond', start_time, completion_start_time)) as "time_to_first_token",
         length(mapKeys(o.tool_definitions)) as "tool_definitions_count",
-        length(o.tool_calls) as "tool_calls_count"`;
+        length(o.tool_calls) as "tool_calls_count",
+        multiIf(positionCaseInsensitive(o.name, 'qdrant') = 0, NULL, o.type != 'GENERATION', NULL, o.output IS NULL OR empty(o.output) OR not(isValidJSON(o.output)), 0, coalesce(JSONLength(o.output, 'result'), 0) = 0, 0, 1) as "zero_result_rate"`;
 
   const {
     projectId,

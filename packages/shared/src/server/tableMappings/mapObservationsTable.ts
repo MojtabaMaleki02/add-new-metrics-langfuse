@@ -134,6 +134,14 @@ export const observationsTableUiColumnDefinitions: UiColumnMappings = [
       "if(mapExists((k, v) -> (k = 'total'), cost_details), cost_details['total'], NULL)",
   },
   {
+    uiTableName: "Zero-Result Rate",
+    uiTableId: "zeroResultRate",
+    clickhouseTableName: "observations",
+    clickhouseSelect:
+      "multiIf(positionCaseInsensitive(name, 'qdrant') = 0, NULL, type != 'GENERATION', NULL, output IS NULL OR empty(output) OR not(isValidJSON(output)), 0, coalesce(JSONLength(output, 'result'), 0) = 0, 0, 1)",
+    clickhouseTypeOverwrite: "Nullable(UInt8)",
+  },
+  {
     uiTableName: "Level",
     uiTableId: "level",
     clickhouseTableName: "observations",

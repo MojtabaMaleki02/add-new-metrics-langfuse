@@ -117,6 +117,13 @@ export const observationsTableCols: ColumnDefinition[] = [
     nullable: true,
   },
   {
+    name: "Zero-Result Rate",
+    id: "zeroResultRate",
+    type: "number",
+    internal: '"zero_result_rate"',
+    nullable: true,
+  },
+  {
     name: "Level",
     id: "level",
     type: "stringOptions",
